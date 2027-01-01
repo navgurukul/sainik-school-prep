@@ -22,6 +22,14 @@ def adb(*args, check=True):
     return r.stdout
 
 
+def clear_log():
+    """Some Android versions refuse now and then, so it tries a few times. An old line left behind does no harm."""
+    for _ in range(5):
+        if subprocess.run(["adb", "logcat", "-c"], capture_output=True, timeout=120).returncode == 0:
+            return
+        time.sleep(1)
+
+
 def screen():
     """What is on the screen: (words, middle x, middle y)."""
     found = []
@@ -81,7 +89,18 @@ def started(what, seconds=20):
 
 
 def back_to_app():
-    adb("shell", "am", "start", "-n", f"{APP}/.MainActivity")
+    """Opens the app, and waits until it stays in front: another app that is still starting can cover it a moment later."""
+    in_front = 0
+    for _ in range(30):
+        if f"{APP}/" in next((line for line in adb("shell", "dumpsys", "window").decode(errors="replace").splitlines() if "mCurrentFocus" in line), ""):
+            in_front += 1
+            if in_front == 4:
+                return
+        else:
+            in_front = 0
+            adb("shell", "am", "start", "-n", f"{APP}/.MainActivity")
+        time.sleep(1)
+    fail("the app did not come back to the front")
 
 
 def step(name, say):
@@ -94,7 +113,7 @@ if adb("shell", "getprop", "ro.kernel.qemu").strip() != b"1" and adb("shell", "g
 adb("uninstall", APP, check=False); adb("uninstall", NOODLE, check=False)
 adb("install", app); adb("install", noodle)
 W, H = map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size").decode())[-1])
-adb("logcat", "-c")
+clear_log()
 
 back_to_app()
 tap("English", seconds=90)
