@@ -1,0 +1,19 @@
+build/
+.gradle/
+.kotlin/
+local.properties
+keystore.properties
+keystore/
+*.jks
+*.keystore
+*.apk
+*.aab
+*service-account*.json
+.idea/
+__pycache__/
+
+# Synonym may not be passed on: tools/get_fonts.sh gets it, the build copies it
+fonts/brand/
+synonym_*.otf
+app/google-services.json
+prompts-for-learning.md

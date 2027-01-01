@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A shield with a star: the app icon (108dp canvas, art inside the central 66dp). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54,28L76,35V54C76,67 67,76 54,81C41,76 32,67 32,54V35Z" />
+    <path android:strokeColor="#FF68B506" android:strokeWidth="3" android:strokeLineJoin="round"
+        android:fillColor="#00000000" android:pathData="M54,33L71.5,38.5V54C71.5,64.5 64.5,71.5 54,76C43.5,71.5 36.5,64.5 36.5,54V38.5Z" />
+    <path android:fillColor="#FFFFB81C" android:strokeColor="#FFFFB81C" android:strokeWidth="2" android:strokeLineJoin="round" android:pathData="M54.0,38.0L57.3,46.5L66.4,47.0L59.3,52.7L61.6,61.5L54.0,56.6L46.4,61.5L48.7,52.7L41.6,47.0L50.7,46.5Z" />
+</vector>

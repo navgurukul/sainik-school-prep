@@ -1,0 +1,4 @@
+# Permissions this app may ask for, one per line. Children's apps start with none.
+# Internet and network state: only for anonymous counts sent to Google Analytics for Firebase (see Analytics.kt).
+android.permission.INTERNET
+android.permission.ACCESS_NETWORK_STATE
