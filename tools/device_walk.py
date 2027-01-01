@@ -5,7 +5,7 @@
 Starts from a clean install, so never point it at a phone whose progress you want to keep: it refuses real phones.
 Pictures of each screen go to smoke/.
 """
-import re, subprocess, sys, time
+import html, re, subprocess, sys, time
 from pathlib import Path
 
 APP, NOODLE = "org.navgurukul.sainik", "org.navgurukul.noodle"
@@ -30,7 +30,7 @@ def screen():
     for node in re.findall(r"<node[^>]*>", adb("shell", "cat /sdcard/walk.xml 2>/dev/null", check=False).decode(errors="replace")):
         at = dict(re.findall(r'([\w-]+)="([^"]*)"', node))
         x1, y1, x2, y2 = map(int, re.findall(r"\d+", at["bounds"])[:4])
-        for words in {at.get("text"), at.get("content-desc")} - {None, ""}:
+        for words in {html.unescape(at.get("text", "")), html.unescape(at.get("content-desc", ""))} - {""}:
             found.append((words, (x1 + x2) // 2, (y1 + y2) // 2))
     return found
 
