@@ -30,4 +30,6 @@ Baloo 2 here has Latin letters only; Hindi is drawn in the phone's own Hindi fon
 
 1. `./gradlew :core:test testDebugUnitTest :app:assembleDebug` (JDK 17, Android SDK 36)
 2. `python3 -I tools/check_questions.py` if you changed a question.
-3. Look at the change on an emulator or phone, in Hindi and English.
+3. Look at the change on an emulator or phone, in Hindi and English. `tools/emulator_check.sh <app.apk>` walks through
+   the main screens on a running emulator. GitHub runs it on every pull request, so if you change words on those screens,
+   change them in `tools/device_walk.py` too.
