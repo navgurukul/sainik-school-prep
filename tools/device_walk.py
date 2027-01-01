@@ -9,6 +9,7 @@ import html, re, subprocess, sys, time
 from pathlib import Path
 
 APP, NOODLE = "org.navgurukul.sainik", "org.navgurukul.noodle"
+NAME = "Sainik School Prep"  # What the phone calls the app.
 OUT = Path("smoke"); OUT.mkdir(exist_ok=True)
 ONES = "zero one two three four five six seven eight nine".split()
 TENS = "- - twenty thirty forty fifty sixty seventy eighty ninety".split()
@@ -30,8 +31,7 @@ def clear_log():
         time.sleep(1)
 
 
-def screen():
-    """What is on the screen: (words, middle x, middle y)."""
+def read_screen():
     found = []
     adb("shell", "rm", "-f", "/sdcard/walk.xml")
     adb("shell", "uiautomator", "dump", "/sdcard/walk.xml", check=False)
@@ -40,6 +40,24 @@ def screen():
         x1, y1, x2, y2 = map(int, re.findall(r"\d+", at["bounds"])[:4])
         for words in {html.unescape(at.get("text", "")), html.unescape(at.get("content-desc", ""))} - {""}:
             found.append((words, (x1 + x2) // 2, (y1 + y2) // 2))
+    return found
+
+
+def screen():
+    """What is on the screen: (words, middle x, middle y). If one of the emulator's own apps has crashed, its message
+    covers ours, so that is closed first. A message about our own app fails the walk."""
+    for _ in range(5):
+        found = read_screen()
+        about = next((m[1] for words, _, _ in found if (m := re.fullmatch(r"(.+) (?:has stopped|keeps stopping|isn.t responding)", words))), None)
+        if about is None:
+            break
+        if about in (NAME, APP) or crashed():
+            fail(f"the phone says: {about} stopped or froze")
+        close = next(((x, y) for words, x, y in found if words.lower() in ("close app", "close", "ok")), None)
+        if close is None:
+            break
+        print(f"note: closed the phone's message that {about} stopped", flush=True)
+        adb("shell", "input", "tap", *map(str, close)); time.sleep(1)
     return found
 
 
@@ -55,7 +73,7 @@ def picture(name):
 
 def fail(why):
     picture("failed")
-    print(f"::error::{why}\nOn the screen: {[w for w, _, _ in screen()]}\n{crashed() or 'The app did not crash.'}")
+    print(f"::error::{why}\nOn the screen: {[w for w, _, _ in read_screen()]}\n{crashed() or 'The app did not crash.'}")
     sys.exit(1)
 
 
@@ -98,6 +116,7 @@ def back_to_app():
                 return
         else:
             in_front = 0
+            screen()  # Closes another app's crash message, if there is one.
             adb("shell", "am", "start", "-n", f"{APP}/.MainActivity")
         time.sleep(1)
     fail("the app did not come back to the front")
