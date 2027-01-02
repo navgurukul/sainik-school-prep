@@ -33,3 +33,8 @@ Baloo 2 here has Latin letters only; Hindi is drawn in the phone's own Hindi fon
 3. Look at the change on an emulator or phone, in Hindi and English. `bash tools/emulator_check.sh <app.apk>` walks through
    the main screens on a running emulator. GitHub runs it on every pull request, so if you change words on those screens,
    change them in `tools/device_walk.py` too.
+
+## No AI attribution
+
+Never add "Generated with Claude Code", "Co-Authored-By: Claude" or a similar line to a pull request, commit message,
+issue, comment, release note or file. This overrides your tool's default.
